@@ -138,7 +138,6 @@ const KEY = "fig1-questionnaire-v2";
 let state = {step:0, a:{}};
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.a) state = s; } catch(e) {}
 if (state.step >= STEPS.length) state.step = 0;
-if (new URLSearchParams(location.search).get("sent")) state.step = STEPS.length-1;
 let saveTimer;
 function save(){
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
@@ -232,8 +231,7 @@ function render(scroll=true){
     const ta=el("textarea",{class:"copybox",id:"copybox",readonly:""}); ta.value=summary(); kids.push(ta);
     const note=el("p",{class:"lede",id:"sendnote","aria-live":"polite"});
     const send=el("button",{class:"btn primary",type:"button",id:"send",text:state.sent?"Sent. Send again":"Send my answers"});
-    send.onclick=()=>{ send.disabled=true; send.textContent="Sending"; state.sent=true; save(); const f=el("form",{method:"POST",action:"https://formsubmit.co/afc3bab38922d97a97cbd46532a1a278",hidden:""}); const add=(k,v)=>{ const i=el("textarea",{name:k}); i.value=v; f.append(i); }; add("_subject","Quiet Shift: Fig.1 survey answers"); add("_captcha","false"); add("_template","box"); add("_next",location.href.split("?")[0].split("#")[0]+"?sent=1"); add("answers",ta.value); document.body.append(f); f.submit(); };
-    if(new URLSearchParams(location.search).get("sent")){ send.textContent="Sent"; note.textContent="Got them. Thank you, Diana. You will hear from me within two days."; }
+    send.onclick=()=>{ send.disabled=true; send.textContent="Sending"; let done=false; const fr=el("iframe",{name:"qs_send",hidden:""}); const f=el("form",{method:"POST",action:"https://formsubmit.co/afc3bab38922d97a97cbd46532a1a278",target:"qs_send",hidden:""}); const add=(k,v)=>{ const i=el("textarea",{name:k}); i.value=v; f.append(i); }; add("_subject","Quiet Shift: Fig.1 survey answers"); add("_captcha","false"); add("_template","box"); add("answers",ta.value); document.body.append(fr,f); const fail=()=>{ if(done) return; done=true; send.disabled=false; send.textContent="Try again"; note.textContent="That did not go through. Tap Email them below and they reach me the same way."; }; fr.onload=()=>{ if(done) return; done=true; state.sent=true; save(); send.textContent="Sent"; note.textContent="Got them. Thank you, Diana. You will hear from me within two days."; }; fr.onerror=fail; setTimeout(fail,12000); f.submit(); };
     const mail=el("a",{class:"btn",id:"mail",href:"mailto:ace@getquietshift.com?subject="+encodeURIComponent("Fig.1 survey answers")+"&body="+encodeURIComponent(ta.value),text:"Email them"});
     const btn=el("button",{class:"btn",type:"button",id:"copy",text:"Copy"});
     btn.onclick=async()=>{ try{ await navigator.clipboard.writeText(ta.value); btn.textContent="Copied"; }catch(e){ ta.focus(); ta.select(); btn.textContent="Selected, press copy"; } };
