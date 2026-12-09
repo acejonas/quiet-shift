@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quiet Shift for Fig.1</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one narrow column, one section per screen, a progress rail on top and Back/Next pinned under the questions. */
+:root{
+  --bg:#f3f4f6; --surface:#ffffff; --ink:#18203a; --muted:#5d6478; --line:#dadde5;
+  --accent:#18203a; --accent-soft:#e8eaf1; --accent-ink:#ffffff; --ok:#2f6b4a; --amber:#e8a948;
+  --display:"Urbanist", system-ui, sans-serif;
+  --body:"Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11172b; --surface:#18203a; --ink:#f3f1ea; --muted:#aab0c2; --line:#2c365a;
+  --accent:#e8a948; --accent-soft:#2c365a; --accent-ink:#11172b; --ok:#7cc79e; --amber:#e8a948; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11172b; --surface:#18203a; --ink:#f3f1ea; --muted:#aab0c2; --line:#2c365a;
+  --accent:#e8a948; --accent-soft:#2c365a; --accent-ink:#11172b; --ok:#7cc79e; --amber:#e8a948; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding-inline:16px;padding-block:0 40px}
+.wrap{max-width:640px;margin:0 auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding-block:16px 12px;z-index:2}
+.meta{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--ink)}
+.brand .mark{width:38px;height:38px;flex:none}
+.brand .for{font-weight:500;color:var(--muted)}
+.rail{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;margin-top:10px}
+.rail span{height:5px;border-radius:3px;background:var(--line);transition:background .25s}
+.rail span.done{background:var(--accent)}
+.rail span.now{background:color-mix(in srgb,var(--accent) 45%,var(--line))}
+main{display:grid;gap:22px;padding-block:8px 0}
+h1{font-family:var(--display);font-weight:600;letter-spacing:-.01em;font-size:clamp(28px,6vw,36px);line-height:1.15;margin:8px 0 0;text-wrap:balance}
+.lede{color:var(--muted);margin:0;max-width:60ch}
+.q{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.q label.t,.q .t{font-weight:600;line-height:1.35}
+.q .h{font-size:14px;color:var(--muted);margin-top:-4px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:92px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.unit{display:flex;align-items:center;gap:8px}
+.unit input{max-width:200px}
+.unit em{font-style:normal;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale .chip{border-radius:8px;padding:8px 0;text-align:center}
+.scale-ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+nav.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:8px}
+.btn{font:inherit;font-weight:600;border-radius:8px;padding:12px 22px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[hidden]{display:none}
+.saved{font-size:13px;color:var(--ok);min-height:1em}
+.intro-list{display:grid;gap:6px;margin:0;padding-left:20px;color:var(--muted)}
+.copybox{width:100%;min-height:220px;font-size:13px}
+.addr{font-weight:600;user-select:all}
+.sendrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sendrow a.btn{text-decoration:none;display:inline-block}
+.sendrow .btn.primary{flex:1 1 100%}
+.value{border-color:var(--amber);gap:10px}
+.value .big{font-size:clamp(34px,8vw,46px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.vline{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:8px}
+.vrow{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.vrow b{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="meta"><span class="brand"><svg class="mark" viewBox="0 0 56 56" aria-hidden="true"><circle cx="26" cy="26" r="20" fill="none" stroke="currentColor" stroke-width="5"/><path d="M15 18l8 8-8 8" fill="none" stroke="var(--amber)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><path d="M26 16l10 10-10 10" fill="none" stroke="var(--amber)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 38l10 10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>Quiet Shift <span class="for">for Fig.1</span></span><span id="where"></span></div>
+    <div class="rail" id="rail"></div>
+  </header>
+  <main id="page"></main>
+  <nav class="nav">
+    <button class="btn" id="back" type="button">Back</button>
+    <span class="saved" id="saved" aria-live="polite"></span>
+    <button class="btn primary" id="next" type="button">Next</button>
+  </nav>
+</div>
+
+<script>
+const STEPS = [
+ {id:"intro", title:"Ten minutes on where an AI team pays off first at Fig.1", intro:true},
+ {id:"team", title:"You and the team", mins:1, qs:[
+  {k:"role", t:"What does your role cover, and what takes most of your own week?", type:"area"},
+  {k:"size", t:"How many people on the team?", type:"choice", opts:["1–5","6–15","16–30","31–60","60+"]},
+  {k:"signoff", t:"Who else would need to say yes to something like this?", type:"text"}
+ ]},
+ {id:"rebrand", title:"The spring rebrand", mins:1, lede:"You said this is what makes you nervous about timing. Three questions so I can plan around it.", qs:[
+  {k:"rebrandWhat", t:"What changes?", h:"Tap all that apply.", type:"multi", opts:["Name","Logo and packaging","Website","Product line","Positioning and voice","Retailer presence","Pricing"]},
+  {k:"rebrandWhen", t:"When does it go live?", type:"choice", opts:["January–February","March–April","May–June","Not fixed yet"]},
+  {k:"rebrandRedo", t:"What has to be redone when it lands, and who is doing it?", h:"Product pages, Amazon listings, retailer assets, email templates, ads; agency or in-house.", type:"area"}
+ ]},
+ {id:"assets", title:"Content and assets", mins:2, lede:"You named this as the biggest drain: quality UGC, infographics, assets for retailers, ads for testing.", qs:[
+  {k:"assetsMonth", t:"Assets you need in a typical month", h:"Ads, UGC videos, infographics, retailer assets, emails, posts, all in.", type:"num", unit:"assets a month"},
+  {k:"assetsWho", t:"Who makes them today?", h:"Tap all that apply.", type:"multi", opts:["In-house designer","Agency","Freelancers","Creators (UGC)","Me"]},
+  {k:"assetsCost", t:"What does that cost a month, all in?", h:"Agency fees, freelancers, creator payments, software.", type:"num", pre:"$"},
+  {k:"assetsSlow", t:"Which is slowest or most expensive to get right?", type:"choice", opts:["UGC","Infographics","Retailer assets","Ads for testing","Email","Product photography"]},
+  {k:"assetsBest", t:"Where do your brand guidelines and best-performing ads live?", h:"A link, or the name of whoever can send them. The first work gets graded against your winners, not a blank page.", type:"text"},
+  {k:"assetsAI", t:"AI-made people or voices in your ads?", type:"choice", opts:["Open to it","For testing only","Real creators only","Not sure yet"]}
+ ]},
+ {id:"hours", title:"Where the time and the money go", mins:3, qs:[
+  {k:"people", t:"Who is on the team, and what eats most of each person's week?", h:"Name, role, two or three tasks. No need to count hours.", type:"area", ph:"Sam, ecommerce manager: product page updates, Amazon, the weekly report"},
+  {k:"agencies", t:"Agencies, freelancers and tools you pay for, and roughly how much a month", type:"area", ph:"Ads agency $6k, Klaviyo $800, 3PL $3k…"},
+  {k:"hireRoles", t:"Roles you plan or wish to hire in the next six months", h:"Tap all that apply.", type:"multi", opts:["E-commerce or conversion manager","Marketing coordinator","Creator manager","Customer service","Retail or ops analyst","Designer or content","Amazon manager","Data or analytics"]},
+  {k:"hireCost", t:"What would those hires cost in a year, all in?", type:"num", pre:"$"},
+  {k:"wish", t:"What do you wish simply happened on its own?", type:"area"}
+ ]},
+ {id:"numbers", title:"Three numbers, only if they are handy", mins:1, lede:"Skip anything you would have to look up. I read the rest from Shopify, Amazon and your email tool once you give view-only access.", qs:[
+  {k:"sessions", t:"Monthly website visits", type:"num", unit:"visits a month"},
+  {k:"cr", t:"Conversion rate", h:"Orders divided by visits.", type:"num", unit:"%"},
+  {k:"aov", t:"Average order value", type:"num", pre:"$"}
+ ]},
+ {id:"tools", title:"Tools and guardrails", mins:1, qs:[
+  {k:"stack", t:"Tools the team uses", h:"Tap all that apply.", type:"multi", opts:["Shopify","Klaviyo","Attentive or Postscript","Gorgias or Zendesk","Slack","Google Workspace","Microsoft 365","GA4","Triple Whale or Northbeam","Amazon Seller Central","Retailer portals","QuickBooks or NetSuite","Notion, Asana or Monday","Canva or Figma"]},
+  {k:"aiNow", t:"Does the team use AI today?", h:"Tap all that apply.", type:"multi", opts:["ChatGPT","Claude","Gemini","Inside Canva, Shopify or Klaviyo","Not really"]},
+  {k:"access", t:"Who could give view-only access to these?", type:"text"},
+  {k:"never", t:"Anything AI should never see or touch?", h:"Customer data, formulas, finances, anything personal. This gets set before anything is connected.", type:"area"},
+  {k:"guard", t:"What must never happen without a person saying yes?", h:"Tap all that apply.", type:"multi", opts:["Price or discount changes","Messages to customers","Messages to retailers","Ad spend changes","Refunds or payments","Social posts","Site changes","Amazon listing changes","Purchase orders"]}
+ ]},
+ {id:"win", title:"What a win looks like", mins:1, qs:[
+  {k:"first", t:"If we could fix one area first, which one?", type:"choice", opts:["Content and assets","Email","Amazon","Inventory","Website conversion","Ads","Team admin"]},
+  {k:"ninety", t:"Ninety days from now, what would make this a clear win?", type:"area"},
+  {k:"else", t:"Anything else you want me to know?", type:"area"}
+ ]},
+ {id:"done", title:"That's everything. Thank you.", done:true}
+];
+
+const KEY = "fig1-questionnaire-v2";
+let state = {step:0, a:{}};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.a) state = s; } catch(e) {}
+if (state.step >= STEPS.length) state.step = 0;
+let saveTimer;
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+  const el = document.getElementById("saved");
+  el.textContent = "Saved";
+  clearTimeout(saveTimer); saveTimer = setTimeout(()=>{ el.textContent = ""; }, 1400);
+}
+
+const page = document.getElementById("page");
+const rail = document.getElementById("rail");
+const QSTEPS = STEPS.filter(s=>s.qs);
+
+function minsLeft(i){ return STEPS.slice(i).reduce((m,s)=>m+(s.mins||0),0); }
+function el(tag, attrs={}, kids=[]){ const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==="text") e.textContent=v; else e.setAttribute(k,v);} for(const c of [].concat(kids)) if(c) e.append(c); return e; }
+
+function field(q){
+  const box = el("div",{class:"q"});
+  const id = "f-"+q.k;
+  const v = state.a[q.k];
+  const multi = q.type==="multi";
+  box.append(el(q.type==="choice"||multi||q.type==="scale"?"div":"label",{class:"t",for:id,text:q.t}));
+  if(q.h) box.append(el("div",{class:"h",text:q.h}));
+  const set = (val)=>{ state.a[q.k]=val; save(); };
+  if(q.type==="text"){ const i=el("input",{type:"text",id}); i.value=v||""; if(q.ph) i.placeholder=q.ph; i.oninput=()=>set(i.value); box.append(i); }
+  else if(q.type==="area"){ const i=el("textarea",{id}); i.value=v||""; if(q.ph) i.placeholder="e.g. "+q.ph; i.oninput=()=>set(i.value); box.append(i); }
+  else if(q.type==="num"){ const w=el("div",{class:"unit"}); if(q.pre) w.append(el("em",{text:q.pre})); const i=el("input",{type:"number",id,inputmode:"decimal",min:"0",step:"any"}); i.value=v??""; i.oninput=()=>set(i.value); w.append(i); if(q.unit) w.append(el("em",{text:q.unit})); box.append(w); }
+  else if(q.type==="choice"||multi){
+    const g=el("div",{class:"chips",role:"group","aria-label":q.t});
+    q.opts.forEach(o=>{ const on = multi ? (v||[]).includes(o) : v===o;
+      const b=el("button",{type:"button",class:"chip","aria-pressed":String(on),text:o});
+      b.onclick=()=>{ if(multi){ const cur=new Set(state.a[q.k]||[]); cur.has(o)?cur.delete(o):cur.add(o); set([...cur]); }
+        else set(state.a[q.k]===o?"":o);
+        render(false); };
+      g.append(b); });
+    box.append(g);
+  } else if(q.type==="scale"){
+    const g=el("div",{class:"scale",role:"group","aria-label":q.t});
+    [1,2,3,4,5].forEach(n=>{ const b=el("button",{type:"button",class:"chip","aria-pressed":String(v===n),text:String(n)}); b.onclick=()=>{ set(v===n?null:n); render(false); }; g.append(b); });
+    box.append(g, el("div",{class:"scale-ends"},[el("span",{text:"Barely"}),el("span",{text:"A lot"})]));
+  }
+  return box;
+}
+
+// The value estimate: only lines whose inputs she gave, every assumption printed beside the number.
+const num = k => { const v = parseFloat(state.a[k]); return isFinite(v) && v > 0 ? v : 0; };
+const usd = n => "$" + Math.round(n).toLocaleString("en-US");
+function valueLines(){
+  const L = [];
+  const sessions = num("sessions"), cr = num("cr"), aov = num("aov");
+  if (sessions && cr && aov) L.push({v: sessions*12*(cr/100)*0.10*aov, what:"More online sales if conversion rises by a tenth", how:`${sessions.toLocaleString("en-US")} visits a month × ${cr}% conversion × ${usd(aov)} average order × 12 months × 10% lift (for example ${cr}% to ${(cr*1.1).toFixed(2)}%)`});
+  const assets = num("assetsCost");
+  if (assets) L.push({v: assets*12*0.5, what:"Content and asset spend if half of it moves in-house", how:`${usd(assets)} a month × 12 months × 50% (first drafts, layouts and retailer versions done by the agents; people and creators keep the rest)`});
+  const hire = num("hireCost");
+  if (hire) L.push({v: hire, what:"Hires you would not need to make", how:`Your figure for the roles you planned to hire, per year`});
+  return L;
+}
+function valueBlock(){
+  const L = valueLines();
+  const box = el("div",{class:"q value"});
+  if (!L.length){ box.append(el("div",{class:"t",text:"Your estimate appears here"}), el("div",{class:"h",text:"Go back and add your monthly content cost, the cost of the hires you planned, or your visits, conversion rate and average order, and your yearly figure is worked out right here."})); return box; }
+  const total = L.reduce((s,x)=>s+x.v,0);
+  box.append(el("div",{class:"h",text:"Your yearly value, estimated from your own answers"}), el("div",{class:"big",text:usd(total)}));
+  L.forEach(x=>box.append(el("div",{class:"vline"},[el("div",{class:"vrow"},[el("span",{text:x.what}),el("b",{text:usd(x.v)})]), el("div",{class:"h",text:x.how})])));
+  box.append(el("div",{class:"h",text:"Assumptions are shown on each line, and the diagnostic replaces every one with your real numbers."}));
+  return box;
+}
+function summary(){
+  const lines=["Fig.1 questionnaire answers",""];
+  const L = valueLines();
+  if (L.length){ lines.push("ESTIMATED YEARLY VALUE: "+usd(L.reduce((s,x)=>s+x.v,0))); L.forEach(x=>lines.push("- "+x.what+": "+usd(x.v)+" ("+x.how+")")); lines.push(""); }
+  QSTEPS.forEach(s=>{ lines.push(s.title.toUpperCase()); s.qs.forEach(q=>{ let v=state.a[q.k]; if(Array.isArray(v)) v=v.join(", "); if(v===undefined||v===null||v==="") v="(blank)"; else if(q.type==="num") v=(q.pre||"")+v+(q.unit?" "+q.unit:""); else if(q.type==="scale") v=v+" of 5"; lines.push("- "+q.t+": "+v); }); lines.push(""); });
+  return lines.join("\n");
+}
+
+function render(scroll=true){
+  const s = STEPS[state.step];
+  rail.style.setProperty("--n", QSTEPS.length);
+  rail.replaceChildren(...QSTEPS.map((q)=>{ const idx=STEPS.indexOf(q); return el("span",{class: idx<state.step?"done":idx===state.step?"now":""}); }));
+  const qi = QSTEPS.indexOf(s);
+  document.getElementById("where").textContent = s.qs ? `Step ${qi+1} of ${QSTEPS.length} · about ${minsLeft(state.step)} min left` : (s.done ? "Done" : `${QSTEPS.length} short steps · about ${minsLeft(0)} min`);
+  const kids=[el("h1",{text:s.title})];
+  if(s.intro){
+    kids.push(el("p",{class:"lede",text:"Diana, this only asks what I cannot see for myself. Your site, your Amazon listings, your retailers, reviews and prices I look up on my own, and the hard numbers come from view-only access later. Rough answers are fine, and a blank is fine too."}));
+    kids.push(el("ul",{class:"intro-list"},[el("li",{text:"Seven short screens, mostly taps, about ten minutes."}),el("li",{text:"Your answers save on this device as you go, so you can stop and come back."}),el("li",{text:"At the end one tap sends your answers straight to me."})]));
+  }
+  if(s.lede) kids.push(el("p",{class:"lede",text:s.lede}));
+  if(s.qs) s.qs.forEach(q=>kids.push(field(q)));
+  if(s.done){
+    kids.push(valueBlock());
+    kids.push(el("p",{class:"lede",text:"Tap send and they come straight to me. I'll come back within two days with where I'd start, what it's worth, and what it costs."}));
+    const ta=el("textarea",{class:"copybox",id:"copybox",readonly:""}); ta.value=summary(); kids.push(ta);
+    const note=el("p",{class:"lede",id:"sendnote","aria-live":"polite"});
+    const send=el("button",{class:"btn primary",type:"button",id:"send",text:state.sent?"Sent. Send again":"Send my answers"});
+    send.onclick=async()=>{ send.disabled=true; send.textContent="Sending"; try{ const r=await fetch("https://formsubmit.co/ajax/afc3bab38922d97a97cbd46532a1a278",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({_subject:"Quiet Shift: Fig.1 survey answers",_captcha:"false",_template:"box",answers:ta.value})}); const j=await r.json().catch(()=>({})); if(!r.ok||String(j.success)==="false") throw new Error("refused"); state.sent=true; save(); send.textContent="Sent"; note.textContent="Got them. Thank you, Diana. You will hear from me within two days."; }catch(err){ send.disabled=false; send.textContent="Try again"; note.textContent="That did not go through. Tap Email them or Copy below and they still reach me."; } };
+    const mail=el("a",{class:"btn",id:"mail",href:"mailto:ace@getquietshift.com?subject="+encodeURIComponent("Fig.1 survey answers")+"&body="+encodeURIComponent(ta.value),text:"Email them"});
+    const btn=el("button",{class:"btn",type:"button",id:"copy",text:"Copy"});
+    btn.onclick=async()=>{ try{ await navigator.clipboard.writeText(ta.value); btn.textContent="Copied"; }catch(e){ ta.focus(); ta.select(); btn.textContent="Selected, press copy"; } };
+    kids.push(el("div",{class:"sendrow"},[send,mail,btn]),note);
+  }
+  page.replaceChildren(...kids);
+  document.getElementById("back").hidden = state.step===0;
+  const nx=document.getElementById("next");
+  nx.hidden = !!s.done;
+  nx.textContent = s.intro ? "Start" : (state.step===STEPS.length-2 ? "Finish" : "Next");
+  if(scroll) window.scrollTo({top:0});
+}
+document.getElementById("next").onclick=()=>{ if(state.step<STEPS.length-1){ state.step++; save(); render(); } };
+document.getElementById("back").onclick=()=>{ if(state.step>0){ state.step--; save(); render(); } };
+render();
+</script>
+</body>
+</html>
