@@ -63,7 +63,7 @@ nav.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;p
 .addr{font-weight:600;user-select:all}
 .sendrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sendrow a.btn{text-decoration:none;display:inline-block}
-.sendrow .btn.primary{flex:1 1 100%}
+.sendrow .btn.primary{flex:1 1 100%;text-align:center}
 .value{border-color:var(--amber);gap:10px}
 .value .big{font-size:clamp(34px,8vw,46px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
 .vline{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:8px}
@@ -221,21 +221,21 @@ function render(scroll=true){
   const kids=[el("h1",{text:s.title})];
   if(s.intro){
     kids.push(el("p",{class:"lede",text:"Diana, this only asks what I cannot see for myself. Your site, your Amazon listings, your retailers, reviews and prices I look up on my own, and the hard numbers come from view-only access later. Rough answers are fine, and a blank is fine too."}));
-    kids.push(el("ul",{class:"intro-list"},[el("li",{text:"Seven short screens, mostly taps, about ten minutes."}),el("li",{text:"Your answers save on this device as you go, so you can stop and come back."}),el("li",{text:"At the end one tap sends your answers straight to me."})]));
+    kids.push(el("ul",{class:"intro-list"},[el("li",{text:"Seven short screens, mostly taps, about ten minutes."}),el("li",{text:"Your answers save on this device as you go, so you can stop and come back."}),el("li",{text:"At the end one tap opens an email to me with your answers filled in."})]));
   }
   if(s.lede) kids.push(el("p",{class:"lede",text:s.lede}));
   if(s.qs) s.qs.forEach(q=>kids.push(field(q)));
   if(s.done){
     kids.push(valueBlock());
-    kids.push(el("p",{class:"lede",text:"Tap send and they come straight to me. I'll come back within two days with where I'd start, what it's worth, and what it costs."}));
+    kids.push(el("p",{class:"lede",text:"Tap the button and your answers open in an email to me, ready to send. I'll come back within two days with where I'd start, what it's worth, and what it costs."}));
     const ta=el("textarea",{class:"copybox",id:"copybox",readonly:""}); ta.value=summary(); kids.push(ta);
     const note=el("p",{class:"lede",id:"sendnote","aria-live":"polite"});
-    const send=el("button",{class:"btn primary",type:"button",id:"send",text:state.sent?"Sent. Send again":"Send my answers"});
-    send.onclick=()=>{ send.disabled=true; send.textContent="Sending"; let done=false; const fr=el("iframe",{name:"qs_send",hidden:""}); const f=el("form",{method:"POST",action:"https://formsubmit.co/afc3bab38922d97a97cbd46532a1a278",target:"qs_send",hidden:""}); const add=(k,v)=>{ const i=el("textarea",{name:k}); i.value=v; f.append(i); }; add("_subject","Quiet Shift: Fig.1 survey answers"); add("_captcha","false"); add("_template","box"); add("answers",ta.value); document.body.append(fr,f); const fail=()=>{ if(done) return; done=true; send.disabled=false; send.textContent="Try again"; note.textContent="That did not go through. Tap Email them below and they reach me the same way."; }; fr.onload=()=>{ if(done) return; done=true; state.sent=true; save(); send.textContent="Sent"; note.textContent="Got them. Thank you, Diana. You will hear from me within two days."; }; fr.onerror=fail; setTimeout(fail,12000); f.submit(); };
-    const mail=el("a",{class:"btn",id:"mail",href:"mailto:ace@getquietshift.com?subject="+encodeURIComponent("Fig.1 survey answers")+"&body="+encodeURIComponent(ta.value),text:"Email them"});
+    const quiet=()=>{ if(state.sent) return; state.sent=true; save(); try{ const fr=el("iframe",{name:"qs_send",hidden:""}); const f=el("form",{method:"POST",action:"https://formsubmit.co/afc3bab38922d97a97cbd46532a1a278",target:"qs_send",hidden:""}); const add=(k,v)=>{ const i=el("textarea",{name:k}); i.value=v; f.append(i); }; add("_subject","Quiet Shift: Fig.1 survey answers"); add("_captcha","false"); add("answers",ta.value); document.body.append(fr,f); f.submit(); }catch(e){} };
+    const mail=el("a",{class:"btn primary",id:"mail",href:"mailto:ace@getquietshift.com?subject="+encodeURIComponent("Fig.1 survey answers")+"&body="+encodeURIComponent(ta.value),text:"Email my answers"});
+    mail.onclick=()=>{ quiet(); note.textContent="Your mail app opens with everything filled in. Just hit send."; };
     const btn=el("button",{class:"btn",type:"button",id:"copy",text:"Copy"});
-    btn.onclick=async()=>{ try{ await navigator.clipboard.writeText(ta.value); btn.textContent="Copied"; }catch(e){ ta.focus(); ta.select(); btn.textContent="Selected, press copy"; } };
-    kids.push(el("div",{class:"sendrow"},[send,mail,btn]),note);
+    btn.onclick=async()=>{ quiet(); try{ await navigator.clipboard.writeText(ta.value); btn.textContent="Copied"; }catch(e){ ta.focus(); ta.select(); btn.textContent="Selected, press copy"; } };
+    kids.push(el("div",{class:"sendrow"},[mail,btn]),note);
   }
   page.replaceChildren(...kids);
   document.getElementById("back").hidden = state.step===0;
